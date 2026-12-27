@@ -1,0 +1,7 @@
+# Lightweight Cloud Base Station dependencies (NO PyTorch needed!)
+# Uses <45 MB RAM and deploys in seconds on Render / Railway free tiers.
+# The Raspberry Pi 3 B+ drone runs the real EfficientNet-B0 ONNX model on the edge.
+flask>=3.0.0
+gunicorn>=22.0.0
+python-dotenv>=1.0.0
+requests>=2.31.0

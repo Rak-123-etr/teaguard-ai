@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: teaguard-ai-basestation
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-cloud.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 60
+    envVars:
+      - key: BASE_STATION_ONLY
+        value: "1"
+      - key: NO_BROWSER
+        value: "1"
+      - key: DRONE_API_TOKEN
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
