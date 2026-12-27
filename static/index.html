@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TeaGuard AI — Tea Leaf Disease & Voice Assistant</title>
+  <meta name="description" content="Capture a tea leaf photo to diagnose diseases, get primary solutions, and talk with an AI voice assistant." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M26 6C15.5 6 7 12.5 6 24c11.5-1 18-9.5 20-18Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" fill="currentColor" fill-opacity="0.16"/>
+            <path d="M7 25c5.5-5.5 11.5-9.5 17.5-13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>TeaGuard <span>AI</span></h1>
+          <p class="tagline">Tea Leaf Disease Scanner &amp; Voice Assistant</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="engineStatusPill" class="status-pill loading" title="AI model status">
+          <span class="dot"></span>
+          <span id="engineStatusText">Loading AI Model...</span>
+        </div>
+
+        <div id="droneStatusPill" class="status-pill" title="Raspberry Pi Drone Link status">
+          <span class="dot"></span>
+          <span id="droneStatusText">Drone Standby</span>
+        </div>
+
+        <label class="lang-select-wrap" title="Voice & diagnosis language">
+          <span class="sr-only">Language</span>
+          <select id="langSelect" aria-label="Language">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी (Hindi)</option>
+            <option value="bn">বাংলা (Bengali)</option>
+          </select>
+        </label>
+
+        <button id="autoSpeakBtn" class="icon-btn active" type="button" title="Toggle auto-speak diagnosis" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <span class="btn-label">Voice On</span>
+        </button>
+
+        <button id="libraryBtn" class="icon-btn" type="button" title="Browse tea diseases">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+          <span class="btn-label">Diseases</span>
+        </button>
+
+        <button id="settingsBtn" class="icon-btn" type="button" title="AI Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <main class="workspace">
+      <!-- Left: Capture Studio -->
+      <section class="panel capture-panel" aria-label="Tea leaf capture studio">
+        <div class="panel-header">
+          <div>
+            <h2>Leaf Capture Studio</h2>
+            <p>Snap a tea leaf with your camera or upload a photo.</p>
+          </div>
+          <div class="mode-tabs" role="tablist">
+            <button id="tabCamera" class="mode-tab active" role="tab" aria-selected="true" type="button">Camera</button>
+            <button id="tabUpload" class="mode-tab" role="tab" aria-selected="false" type="button">Upload</button>
+            <button id="tabDrone" class="mode-tab" role="tab" aria-selected="false" type="button">Drone Feed</button>
+          </div>
+        </div>
+
+        <!-- Camera View -->
+        <div id="cameraView" class="capture-stage">
+          <div class="viewport">
+            <video id="cameraVideo" autoplay playsinline muted></video>
+            <img id="capturedPreview" class="preview-img hidden" alt="Captured tea leaf preview" />
+            <canvas id="captureCanvas" class="hidden"></canvas>
+
+            <div id="cameraPlaceholder" class="stage-placeholder">
+              <div class="placeholder-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+              </div>
+              <h3>Ready to inspect a tea leaf</h3>
+              <p>Start your camera to scan live, or switch to Upload to pick a photo.</p>
+              <button id="startCameraBtn" class="btn btn-primary" type="button">Start Camera</button>
+            </div>
+
+            <div id="reticleOverlay" class="reticle hidden" aria-hidden="true">
+              <span class="corner tl"></span>
+              <span class="corner tr"></span>
+              <span class="corner bl"></span>
+              <span class="corner br"></span>
+              <span class="reticle-hint">Center one tea leaf inside the frame</span>
+            </div>
+
+            <div id="scanOverlay" class="scan-overlay hidden" aria-hidden="true">
+              <div class="scan-beam"></div>
+              <div class="scan-label">Analyzing leaf with AI...</div>
+            </div>
+          </div>
+
+          <div class="camera-controls">
+            <button id="captureBtn" class="btn btn-primary btn-lg" type="button" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>
+              Capture &amp; Diagnose
+            </button>
+            <button id="retakeBtn" class="btn btn-secondary hidden" type="button">Retake</button>
+            <button id="flipCameraBtn" class="btn btn-ghost hidden" type="button" title="Switch front/rear camera">Flip</button>
+            <button id="stopCameraBtn" class="btn btn-ghost hidden" type="button">Stop</button>
+          </div>
+        </div>
+
+        <!-- Upload View -->
+        <div id="uploadView" class="capture-stage hidden">
+          <div id="dropZone" class="viewport drop-zone" tabindex="0" role="button" aria-label="Upload tea leaf image">
+            <input id="fileInput" type="file" accept="image/*" hidden />
+            <img id="uploadPreview" class="preview-img hidden" alt="Uploaded tea leaf preview" />
+
+            <div id="uploadPlaceholder" class="stage-placeholder">
+              <div class="placeholder-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </div>
+              <h3>Drop a tea leaf photo here</h3>
+              <p>Supports JPG, PNG, and WEBP images up to 16 MB.</p>
+              <button id="browseBtn" class="btn btn-primary" type="button">Choose Photo</button>
+            </div>
+
+            <div id="uploadScanOverlay" class="scan-overlay hidden" aria-hidden="true">
+              <div class="scan-beam"></div>
+              <div class="scan-label">Analyzing leaf with AI...</div>
+            </div>
+          </div>
+
+          <div class="camera-controls">
+            <button id="analyzeUploadBtn" class="btn btn-primary btn-lg" type="button" disabled>
+              Analyze Leaf Photo
+            </button>
+            <button id="changeUploadBtn" class="btn btn-secondary hidden" type="button">Choose Another</button>
+          </div>
+        </div>
+
+        <!-- Drone Base Station Feed View -->
+        <div id="droneView" class="capture-stage hidden">
+          <div class="viewport drone-viewport">
+            <img id="dronePreview" class="preview-img hidden" alt="Latest leaf photo from Raspberry Pi drone" />
+            <div id="dronePlaceholder" class="stage-placeholder">
+              <div class="placeholder-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M5 12H2M22 12h-3M12 5V2M12 22v-3"/>
+                  <circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/>
+                  <circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/>
+                </svg>
+              </div>
+              <h3>Waiting for Raspberry Pi Drone</h3>
+              <p>Run <code>pi_drone_agent.py</code> on your Pi 3 B+ pointed to:</p>
+              <div id="baseStationUrlBox" class="url-copy-box">http://127.0.0.1:5000</div>
+            </div>
+          </div>
+
+          <div id="droneTelemetryBar" class="drone-telemetry-bar">
+            <span id="droneDeviceLabel">No drone connected</span>
+            <span id="droneRamTemp">RAM: — • Temp: —</span>
+          </div>
+
+          <div class="camera-controls">
+            <button id="triggerDroneBtn" class="btn btn-primary btn-lg" type="button">
+              Trigger Drone Capture
+            </button>
+            <button id="clearDroneScansBtn" class="btn btn-ghost" type="button">Clear Feed</button>
+          </div>
+
+          <label class="toggle-row drone-auto-toggle">
+            <input id="autoAnnounceDrone" type="checkbox" checked />
+            <span>Auto-display &amp; speak new drone results as they arrive</span>
+          </label>
+
+          <div id="droneFeedList" class="drone-feed-list"></div>
+        </div>
+
+        <div class="tips-bar">
+          <span><strong>Best results:</strong></span>
+          <span>Natural daylight</span>
+          <span>Single flat leaf</span>
+          <span>Sharp close-up</span>
+          <span>Avoid harsh flash</span>
+        </div>
+      </section>
+
+      <!-- Right: Diagnosis + Voice Assistant -->
+      <section class="right-column">
+        <!-- Diagnosis Card -->
+        <div class="panel diagnosis-panel" aria-live="polite">
+          <div class="panel-header compact">
+            <div>
+              <h2>AI Diagnosis Report</h2>
+              <p id="diagnosisMeta">Capture or upload a leaf to begin analysis.</p>
+            </div>
+            <span id="engineBadge" class="engine-badge">EfficientNet-B0</span>
+          </div>
+
+          <div id="diagnosisEmpty" class="empty-state">
+            <div class="empty-leaf" aria-hidden="true">🍃</div>
+            <h3>Waiting for a tea leaf photo</h3>
+            <p>
+              The AI model checks for <strong>8 tea leaf conditions</strong> including
+              Algal Leaf Spot (Red Rust), Anthracnose, Bird's Eye Spot, Brown Blight,
+              Gray Blight, Red Leaf Spot, White Spot, and Healthy leaves—then speaks
+              the primary solution out loud.
+            </p>
+          </div>
+
+          <div id="diagnosisContent" class="diagnosis-content hidden">
+            <div id="warningBanner" class="warning-banner hidden"></div>
+
+            <div class="result-hero">
+              <div class="result-title-block">
+                <div class="badge-row">
+                  <span id="categoryBadge" class="pill pill-neutral">Fungal Disease</span>
+                  <span id="severityBadge" class="pill pill-warn">Severity: High</span>
+                </div>
+                <h3 id="diseaseName">—</h3>
+                <p id="scientificName" class="scientific">—</p>
+              </div>
+              <div class="confidence-ring-wrap" title="Model confidence (uncalibrated)">
+                <svg class="confidence-ring" viewBox="0 0 80 80">
+                  <circle class="ring-bg" cx="40" cy="40" r="33"/>
+                  <circle id="confidenceArc" class="ring-fg" cx="40" cy="40" r="33" stroke-dasharray="207.35" stroke-dashoffset="207.35"/>
+                </svg>
+                <div class="confidence-text">
+                  <strong id="confidenceValue">0%</strong>
+                  <span>confidence</span>
+                </div>
+              </div>
+            </div>
+
+            <p id="diseaseDesc" class="disease-desc"></p>
+
+            <!-- Primary Solution Callout -->
+            <div class="primary-solution-box">
+              <div class="solution-head">
+                <span class="solution-tag">Primary Solution</span>
+                <button id="speakSolutionBtn" class="mini-btn" type="button" title="Speak primary solution">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                  Speak
+                </button>
+              </div>
+              <p id="primarySolutionText"></p>
+            </div>
+
+            <!-- Detail Tabs -->
+            <div class="detail-tabs" role="tablist">
+              <button class="detail-tab active" data-tab="organic" type="button">Organic</button>
+              <button class="detail-tab" data-tab="treatment" type="button">Treatment</button>
+              <button class="detail-tab" data-tab="symptoms" type="button">Symptoms</button>
+              <button class="detail-tab" data-tab="prevention" type="button">Prevention</button>
+              <button class="detail-tab" data-tab="probs" type="button">AI Scores</button>
+            </div>
+
+            <div class="detail-body">
+              <ul id="detailList" class="detail-list"></ul>
+              <div id="probBars" class="prob-bars hidden"></div>
+            </div>
+
+            <p class="disclaimer">
+              Note: AI predictions assist scouting and are not a substitute for certified agronomic inspection. Follow local tea board guidelines and pre-harvest waiting periods for any spray.
+            </p>
+          </div>
+        </div>
+
+        <!-- AI Voice Assistant Card -->
+        <div class="panel voice-panel" aria-label="AI Voice Assistant">
+          <div class="panel-header compact">
+            <div class="voice-title-row">
+              <div id="voiceWave" class="voice-wave" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div>
+                <h2>AI Voice Assistant</h2>
+                <p id="voiceStateText">Tap the mic and ask anything about your leaf</p>
+              </div>
+            </div>
+            <div class="voice-header-btns">
+              <select id="rateSelect" class="mini-select" aria-label="Speech speed" title="Voice speed">
+                <option value="0.85">0.85×</option>
+                <option value="1.0" selected>1.0×</option>
+                <option value="1.15">1.15×</option>
+              </select>
+              <button id="replayBtn" class="mini-btn" type="button" title="Repeat diagnosis summary">Replay</button>
+              <button id="stopSpeakBtn" class="mini-btn" type="button" title="Stop speaking">Stop</button>
+            </div>
+          </div>
+
+          <div id="chatLog" class="chat-log">
+            <div class="msg msg-ai">
+              <div class="msg-bubble">
+                Hello! I am your TeaGuard voice assistant. Capture or upload a tea leaf photo and I will tell you the disease and primary solution out loud. You can also press the microphone button to ask follow-up questions.
+              </div>
+            </div>
+          </div>
+
+          <div class="quick-chips" aria-label="Quick questions">
+            <button class="chip" data-q="What is the primary solution?" type="button">Primary solution</button>
+            <button class="chip" data-q="Give me organic remedies" type="button">Organic remedy</button>
+            <button class="chip" data-q="What spray or fungicide should I use?" type="button">Spray treatment</button>
+            <button class="chip" data-q="What are the symptoms?" type="button">Symptoms</button>
+            <button class="chip" data-q="How do I prevent this?" type="button">Prevention</button>
+            <button class="chip" data-q="Repeat the diagnosis" type="button">Repeat report</button>
+          </div>
+
+          <form id="voiceForm" class="voice-input-row">
+            <button id="micBtn" class="mic-btn" type="button" title="Ask by voice" aria-label="Start voice question">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="23"/>
+                <line x1="8" y1="23" x2="16" y2="23"/>
+              </svg>
+            </button>
+            <input id="chatInput" type="text" placeholder="Ask a question (or tap the mic to speak)..." autocomplete="off" />
+            <button id="sendChatBtn" class="btn btn-primary" type="submit">Ask</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- Recent Scans -->
+    <section id="historySection" class="panel history-panel hidden">
+      <div class="panel-header compact">
+        <div>
+          <h2>Recent Scans</h2>
+          <p>Stored locally in your browser.</p>
+        </div>
+        <button id="clearHistoryBtn" class="mini-btn" type="button">Clear History</button>
+      </div>
+      <div id="historyGrid" class="history-grid"></div>
+    </section>
+  </div>
+
+  <!-- Disease Encyclopedia Modal -->
+  <div id="libraryModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="libraryTitle">
+    <div class="modal-backdrop" data-close="libraryModal"></div>
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="libraryTitle">Tea Leaf Disease Library</h2>
+          <p>All 8 classes recognized by the local EfficientNet-B0 AI model</p>
+        </div>
+        <button class="icon-btn" data-close="libraryModal" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="libraryGrid" class="library-grid"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-backdrop" data-close="settingsModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="settingsTitle">AI Engine Settings</h2>
+          <p>Offline EfficientNet-B0 runs by default with no API key required.</p>
+        </div>
+        <button class="icon-btn" data-close="settingsModal" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="settings-body">
+        <div class="setting-group">
+          <label for="geminiKeyInput">Optional Google Gemini API Key</label>
+          <input id="geminiKeyInput" type="password" placeholder="AIza... (optional for cloud Vision & chat)" autocomplete="off" />
+          <small>Used only in memory for this session unless saved in your <code>.env</code> file.</small>
+        </div>
+        <label class="toggle-row">
+          <input id="useGeminiToggle" type="checkbox" />
+          <span>Use Gemini Vision AI for photo diagnosis when API key is active</span>
+        </label>
+        <div class="settings-actions">
+          <button id="saveSettingsBtn" class="btn btn-primary" type="button">Save Settings</button>
+          <span id="settingsSavedMsg" class="saved-msg"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
